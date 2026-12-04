@@ -75,7 +75,7 @@ variable "iam_role_permissions_boundary_name" {
   default = null
 
   description = <<EOS
-Name of the IAM policy set as permissions boundary of the IAM role used by the Lambda function created by this module. The policy must exist with this name in the role's account; the module builds its ARN from that account. It is only set when the role is created: changing it later doesn't change an existing role.
+Name of the IAM policy set as permissions boundary of the IAM roles this module creates. It is set only in an account that publishes the policy as the SSM parameter `/iam/permissions-boundaries/<name>`; in other accounts the roles get no boundary, so one name can be passed for every account. `null` (the default) sets none. It is only set when a role is created: changing it later doesn't change an existing role.
 EOS
 }
 

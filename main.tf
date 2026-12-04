@@ -79,11 +79,21 @@ data "aws_partition" "boundary" {
   count = var.iam_role_permissions_boundary_name != null ? 1 : 0
 }
 
+# An account that publishes the boundary does so under this path; elsewhere the path is empty
+# and the role gets no boundary.
+data "aws_ssm_parameters_by_path" "boundary" {
+  count = var.iam_role_permissions_boundary_name != null ? 1 : 0
+
+  path = "/iam/permissions-boundaries"
+}
+
 locals {
-  iam_role_permissions_boundary = (
-    var.iam_role_permissions_boundary_name != null
+  # null when the name is null (no lookup) or the account doesn't publish it.
+  iam_role_permissions_boundary = try(
+    contains(data.aws_ssm_parameters_by_path.boundary[0].names, "/iam/permissions-boundaries/${var.iam_role_permissions_boundary_name}")
     ? "arn:${data.aws_partition.boundary[0].partition}:iam::${data.aws_caller_identity.boundary[0].account_id}:policy/${var.iam_role_permissions_boundary_name}"
-    : null
+    : null,
+    null,
   )
 }
 
